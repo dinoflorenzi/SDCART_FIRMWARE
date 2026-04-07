@@ -1,0 +1,27 @@
+name: 6809 Build Check
+
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout del codice
+      uses: actions/checkout@v4
+
+    - name: Installazione lwasm
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y lwtools
+
+    - name: Compilazione codice ASM
+      run: |
+        # Sostituisci 'main.asm' con il nome del tuo file principale
+        lwasm USBDRIVE_V3_3.ASM --output=controller.bin --raw --6809
+    
+    - name: Carica il binario (Artifact)
+      uses: actions/upload-artifact@v4
+      with:
+        name: rom-binario
+        path: main.bin
