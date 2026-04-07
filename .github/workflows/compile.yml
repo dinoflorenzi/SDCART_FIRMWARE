@@ -33,13 +33,13 @@ jobs:
       run: lwasm USBDRIVE_V3_3.ASM --output=controlller.bin --raw --6809
 
     - name: Conversione in K7
-      run: ./TOOLS/f2k5 controller.bin controller.k7
+      run: ./TOOLS/f2k5 controller.bin
 
     - name: Merge dei file K7
       run: |
         # Supponiamo che il file esistente su Git si chiami 'base.k7'
         # Creiamo un nuovo file 'finale.k7' che contiene base + main
-        cat launcher.k7 controller.k7 > installer.k7
+        cat launcher.k7 FILE.K7 > installer.k7
         
         # Opzionale: controlla la dimensione finale nel log
         ls -lh installer.k7
