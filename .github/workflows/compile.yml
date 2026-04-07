@@ -1,26 +1,38 @@
-name: 6809 Build Check
+name: 6809 Build CI
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
 
 jobs:
   build:
-    runs-on: ubuntu-22.04  # <--- Cambia da ubuntu-latest a questa versione
+    # Usiamo la 22.04 perché contiene lwtools nei repository ufficiali
+    runs-on: ubuntu-22.04
 
     steps:
     - name: Checkout del codice
       uses: actions/checkout@v4
 
-    - name: Installazione lwasm
+    - name: Installazione lwtools
       run: |
-        sudo add-apt-repository universe
+        sudo add-apt-repository universe --yes
         sudo apt-get update
         sudo apt-get install -y lwtools
 
+    - name: Verifica installazione
+      run: lwasm --version
+
     - name: Compilazione codice ASM
       run: |
-        # Sostituisci 'main.asm' con il nome del tuo file principale
+        # NOTA: Assicurati che il nome del file (es. main.asm) 
+        # sia identico a quello nel tuo repository (case-sensitive!)
         lwasm USBDRIVE_V3_3.ASM --output=controller.bin --raw --6809
-    
+
     - name: Carica il binario (Artifact)
+      if: success()
       uses: actions/upload-artifact@v4
       with:
-        name: rom-binario
+        name: output-6809
         path: main.bin
