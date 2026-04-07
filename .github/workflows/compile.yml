@@ -42,4 +42,4 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         name: output-6809
-        path: main.bin
+        path: controller.bin
