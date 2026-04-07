@@ -1,10 +1,8 @@
 name: 6809 Build Check
 
-on: [push, pull_request]
-
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04  # <--- Cambia da ubuntu-latest a questa versione
 
     steps:
     - name: Checkout del codice
@@ -12,6 +10,7 @@ jobs:
 
     - name: Installazione lwasm
       run: |
+        sudo add-apt-repository universe
         sudo apt-get update
         sudo apt-get install -y lwtools
 
