@@ -8,18 +8,23 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest # Qui ora puoi tornare all'ultima versione
+    runs-on: ubuntu-latest
 
     steps:
     - name: Checkout del codice
       uses: actions/checkout@v4
 
-    - name: Build e Installazione lwtools dal sorgente
+    - name: Installazione dipendenze
       run: |
         sudo apt-get update
-        sudo apt-get install -y build-essential
-        git clone https://github.com/gbrandy/lwtools.git
-        cd lwtools
+        sudo apt-get install -y build-essential wget
+
+    - name: Download e Compilazione lwtools
+      run: |
+        # Scarichiamo i sorgenti direttamente tramite wget (evitiamo problemi di git clone)
+        wget http://lwtools.projects.l-w.ca/releases/lwtools/lwtools-4.22.tar.gz
+        tar -xzf lwtools-4.22.tar.gz
+        cd lwtools-4.22
         make
         sudo make install
         cd ..
@@ -29,7 +34,7 @@ jobs:
 
     - name: Compilazione codice ASM
       run: |
-        # Sostituisci main.asm con il nome del tuo file se diverso
+        # Assicurati che main.asm sia il nome corretto del tuo file
         lwasm USBDRIVE_V3_3.ASM --output=controller.bin --raw --6809
 
     - name: Carica il binario (Artifact)
