@@ -1,4 +1,4 @@
-name: 6809 Build CI
+name: 6809 Build and Merge K7
 
 on:
   push:
@@ -21,25 +21,32 @@ jobs:
 
     - name: Download e Compilazione lwtools
       run: |
-        # Scarichiamo i sorgenti direttamente tramite wget (evitiamo problemi di git clone)
         wget http://lwtools.projects.l-w.ca/releases/lwtools/lwtools-4.22.tar.gz
         tar -xzf lwtools-4.22.tar.gz
-        cd lwtools-4.22
-        make
-        sudo make install
+        cd lwtools-4.22 && make && sudo make install
         cd ..
 
-    - name: Verifica installazione
-      run: lwasm --version
+    - name: Compilazione Convertitore C
+      run: gcc TOOLS/f2k5.c -o TOOLS/f2k5
 
     - name: Compilazione codice ASM
-      run: |
-        # Assicurati che main.asm sia il nome corretto del tuo file
-        lwasm USBDRIVE_V3_3.ASM --output=controller.bin --raw --6809
+      run: lwasm USBDRIVE_V3_3.ASM --output=controlller.bin --raw --6809
 
-    - name: Carica il binario (Artifact)
+    - name: Conversione in K7
+      run: ./TOOLS/f2k5 controller.bin controller.k7
+
+    - name: Merge dei file K7
+      run: |
+        # Supponiamo che il file esistente su Git si chiami 'base.k7'
+        # Creiamo un nuovo file 'finale.k7' che contiene base + main
+        cat launcher.k7 controller.k7 > installer.k7
+        
+        # Opzionale: controlla la dimensione finale nel log
+        ls -lh installer.k7
+
+    - name: Carica il risultato finale
       if: success()
       uses: actions/upload-artifact@v4
       with:
-        name: output-6809
-        path: controller.bin
+        name: output-k7-completo
+        path: installer.k7
