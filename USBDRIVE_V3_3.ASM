@@ -11,9 +11,7 @@ DK_STA  EQU $204e   stato corrente controller floppy
 DK_BUF  EQU $204f   indirizzo buffer settore (2 byte)
 * posizione testine    n° traccia + n° settore (2 byte)
 SD_LBA  EQU $2051   posizione testina lettore 0 (non utilizzata)
-*TRACK1  EQU $2053   posizione testina lettore 1 (non utilizzata)
-*TRACK2  EQU $2055   posizione testina lettore 2 (non utilizzata)
-*TRACK3  EQU $2057   posizione testina lettore 3 (non utilizzata)
+
 * indicatori del controller di floppy
 ROTAT   EQU $2058   indicatore di rotazione del motore (non utilizzata)
 DKFLG   EQU $2080   indicatore presenza controller disco
