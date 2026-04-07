@@ -20,7 +20,6 @@ DKFLG   EQU $2080   indicatore presenza controller disco
 SNAP  EQU $208E   indirizzo dell'inizio del file .sd nella scheda SD
 
 BLOCKS   EQU $2093   definizione del comando CMD17 o CMD24
-*SD_LBA  EQU $2094   indirizzo del settore corrente nella scheda SD
 FNAME   EQU $2310
 
 DKWE5   EQU $20e5   codice errore
