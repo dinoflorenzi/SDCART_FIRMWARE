@@ -18,7 +18,7 @@ DKFLG   EQU $2080   indicatore presenza controller disco
 
 * Aree di lavoro sulla pila di sistema per il driver della scheda SD
 SNAP  EQU $208E   indirizzo dell'inizio del file .sd nella scheda SD
-*SD_TYP  EQU $2092   tipo di scheda SD=0 SDHC=1
+
 BLOCKS   EQU $2093   definizione del comando CMD17 o CMD24
 *SD_LBA  EQU $2094   indirizzo del settore corrente nella scheda SD
 FNAME   EQU $2310
