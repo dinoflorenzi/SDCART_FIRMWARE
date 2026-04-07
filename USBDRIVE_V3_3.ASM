@@ -688,7 +688,7 @@ PRINT2
 	
 
 COMMANDS
-  FCB 'U','D','I',0xD2
+  FCB 'U','D','I','R'|0x80
   FCB 'M','O','U','N','T'|0x80
   FCC "LAUNC"
   FCB 0xC8
