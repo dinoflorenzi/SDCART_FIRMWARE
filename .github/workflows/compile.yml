@@ -27,7 +27,9 @@ jobs:
         cd ..
 
     - name: Compilazione Convertitore C
-      run: gcc TOOLS/f2k5.c -o TOOLS/f2k5
+      run: |
+      gcc TOOLS/f2k5.c -o TOOLS/f2k5
+      chmod +x TOOLS/f2k5
 
     - name: Compilazione codice ASM
       run: lwasm USBDRIVE_V3_3.ASM --output=controlller.bin --raw --6809
