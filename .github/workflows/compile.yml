@@ -32,7 +32,7 @@ jobs:
       chmod +x TOOLS/f2k5
 
     - name: Compilazione codice ASM
-      run: lwasm USBDRIVE_V3_3.ASM --output=controlller.bin --raw --6809
+      run: lwasm USBDRIVE_V3_6.ASM --output=controller.bin --raw --6809
 
     - name: Conversione in K7
       run: ./TOOLS/f2k5 controller.bin
