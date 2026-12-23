@@ -276,48 +276,25 @@ GETSIZE
 
 COMMAND
 	STA $A7BF
-; ---------------------------------------------------------
-; CH376_WAIT_INT
-; Attende che il CH376S completi l’operazione:
-; 1) attende BUSY=0 (bit 4)
-; 2) attende INT#=0 (bit 7)
-; 3) ritorna il byte di stato in B
-; ---------------------------------------------------------
-
 CH376_WAIT_INT
-    PSHS X
-
-    LDX #$4FFF          ; timeout più ampio (~20ms a 1 MHz)
-
-; --- Attesa BUSY=0 ---------------------------------------
-CH376_WAIT_BUSY
-    LDA $A7BF
-    BITA #$10           ; bit 4 = BUSY
-    BEQ CH376_WAIT_INT1 ; se 0 → pronto
-    LEAX -1,X
-    BNE CH376_WAIT_BUSY
-    BRA CH376_TIMEOUT   ; timeout
-
-; --- Attesa INT#=0 ----------------------------------------
+	PSHS X
+	LDX #$2FFF
 CH376_WAIT_INT1
-    LDA $A7BF
-    BITA #$80           ; bit 7 = INT#
-    BEQ CH376_READ      ; se 0 → interrupt attivo
-    LEAX -1,X
-    BNE CH376_WAIT_INT1
-    BRA CH376_TIMEOUT   ; timeout
-
-; --- Lettura stato finale ---------------------------------
-CH376_READ
-    LDB $A7BE           ; stato CH376S
-    PULS X
-    RTS
-
-; --- Timeout ----------------------------------------------
-CH376_TIMEOUT
-    LDB #$FF            ; codice errore personalizzabile
-    PULS X
-    RTS
+	LEAX -1,X
+	CMPX #0
+	BEQ CH376_WAIT_INT2
+	LDA	$A7BF
+	BITA #$10
+	BNE CH376_WAIT_INT1
+CH376_WAIT_INT2
+	BITA #$80
+	BNE    CH376_WAIT_INT3
+	LDA #$22
+	STA $A7BF
+CH376_WAIT_INT3
+	LDB $A7BE
+	PULS X
+	RTS
 
 *------------------------------------------------------
 * RESET termina senza errore
@@ -445,27 +422,21 @@ CH376S_RESET
     STA   <$BF
 	LDA   #$05
     STA   <$BE
-	LDA   <$BE
-	LDA   <$BE
-    ;LBSR	CH376_WAIT_INT
+    LBSR	CH376_WAIT_INT
     LBSR DELAY
 
     LDA   #$15
     STA   <$BF
 	LDA   #$07
     STA   <$BE
-	LDA   <$BE
-	LDA   <$BE
-    ;LBSR	CH376_WAIT_INT
+    LBSR	CH376_WAIT_INT
     LBSR DELAY
 
     LDA   #$15
     STA   <$BF
 	LDA   #$06
     STA   <$BE
-	LDA   <$BE
-	LDA   <$BE
-    ;LBSR	CH376_WAIT_INT
+    LBSR	CH376_WAIT_INT
     LBSR DELAY
 
     LDA   #$30
