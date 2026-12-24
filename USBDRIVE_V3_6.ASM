@@ -24,6 +24,7 @@ SNAP  EQU $208E   indirizzo dell'inizio del file .sd nella scheda SD
 BLOCKS   EQU $2093   definizione del comando CMD17 o CMD24
 *SD_LBA  EQU $2094   indirizzo del settore corrente nella scheda SD
 FNAME   EQU $2310
+FNAME_LEN EQU FNAME-1
 UDIR_MODE EQU $201D
 UDIR_LEN  EQU $201E
 UDIR_TRUNC EQU $201F
@@ -94,7 +95,7 @@ DKBOOT
   BNE   DKB9
   JMP   BUFFER,PCR
 AUTO_FD_NAME
-  FCC "/AUTO.FD"
+  FCC "AUTO.FD"
   FCB 0
 DKB9
   LDX #$A800
@@ -223,7 +224,10 @@ RS268
 * RESET termina senza errore
 *------------------------------------------------------
 RESET3
+  LDA   FNAME_LEN
+  BNE   RESET3_NO_AUTO
   LBSR  AUTO_BOOT
+RESET3_NO_AUTO
   PULS D,X,DP
   CLRA
   RTS
