@@ -1147,122 +1147,6 @@ ALLOB9
   CLRA
   RTS
 
-*------------------------------------------------------
-* RECUP = liberazione di un blocco
-*------------------------------------------------------
-RECUP
-  LDA   $0d,Y
-  STA   DKWF6     numero di blocco
-  CLR   ,Y
-  LBSR  ECRSE
-  BLO   ALLOD5
-  LDY   DKWED
-  LDB   DKWF6     numero di blocco
-RECUP1
-  INCB
-  LDA   B,Y
-  CLR   B,Y
-  DEC   B,Y
-  TFR   A,B
-  CMPA  #$c0
-  BLO   RECUP1
-  BRA   ALLOB9
-
-*------------------------------------------------------
-* MAJCL = Aggiornamento cluster
-*------------------------------------------------------
-MAJCL
-  LDB   DKWF6       numero blocco
-  CLRA
-  LSRB               dividi per 2
-  STD   DKWFB       numero traccia
-  INCA
-  STA   DKWF5
-  BHS   MAJCL9
-  LDA   #$09
-MAJCL9
-  STA   DKWFA
-  RTS
-
-UDIS_NAMES
-  FCB  'U','D','I','S'|0x80
-
-UDIR_CRUNCH_HOOK
-  PSHS  D,X,Y,U,DP,CC
-  TFR   X,Y
-  CLRB
-UDIR_HOOK_NEXT
-  LDA   ,Y+
-  BEQ   UDIR_HOOK_DONE
-  TSTB
-  BNE   UDIR_HOOK_QUOTED
-  CMPA  #$22
-  BEQ   UDIR_HOOK_QUOTE_ON
-  ORA   #$20
-  CMPA  #$75
-  BNE   UDIR_HOOK_NEXT
-  TFR   Y,U
-  LDA   ,U+
-  BEQ   UDIR_HOOK_NEXT
-  ORA   #$20
-  CMPA  #$64
-  BNE   UDIR_HOOK_NEXT
-  LDA   ,U+
-  BEQ   UDIR_HOOK_NEXT
-  ORA   #$20
-  CMPA  #$69
-  BNE   UDIR_HOOK_NEXT
-  LDA   ,U+
-  BEQ   UDIR_HOOK_NEXT
-  ORA   #$20
-  CMPA  #$72
-  BNE   UDIR_HOOK_NEXT
-  LDA   ,U
-  BEQ   UDIR_HOOK_NEXT
-  ORA   #$20
-  CMPA  #$28
-  BNE   UDIR_HOOK_NEXT
-  LDA   #$53
-  STA   -1,U
-  BRA   UDIR_HOOK_NEXT
-UDIR_HOOK_QUOTE_ON
-  LDB   #1
-  BRA   UDIR_HOOK_NEXT
-UDIR_HOOK_QUOTED
-  CMPA  #$22
-  BNE   UDIR_HOOK_NEXT
-  CLRB
-  BRA   UDIR_HOOK_NEXT
-UDIR_HOOK_DONE
-  PULS  CC,DP,U,Y,X,D
-  RTS
-
-AUTO_CHECK
-  LEAU  BUFFER,PCR
-  LEAY  $7F,U
-  PSHS  Y
-  LDA   #$55
-AUTO_CHECK_LOOP
-  DEC   ,U
-  COM   ,U
-  ADDA  ,U+
-  CMPU  ,S
-  BNE   AUTO_CHECK_LOOP
-  PULS  Y
-  CMPA  ,U
-  RTS
-AUTO_CLOSE
-  LDA   #$36
-  LBSR  COMMAND
-  RTS
-AUTO_VERIFY
-  LBSR  AUTO_CLOSE
-  LBSR  AUTO_CHECK
-  RTS
-AUTO_GO
-  LBSR  DPINIT
-  LDS   #$20CC
-  JMP   BUFFER,PCR
   FILL 0,$A800-*
 		ORG $A800
 		LDA    ,S
@@ -1837,9 +1721,6 @@ HELP
 	FCB 13,10
 	FCC "UDIR"
 	FCB 13,10
-	FCC "EXEC &HA025 TO STREAM AUDIO"
-	FCB 13,10
-	FCC "EXEC &HA028 TO STREAM VIDEO"
 	FCB 13,10,13,10
 	FCC "FILE IMAGE MOUNTED: "
 	FCB 0
@@ -1849,185 +1730,126 @@ HELP
 *------------------------------------------------------
 
 PLAYSOUND
-    PSHS X,Y,D,DP
-        ORCC #$50
-	LDA #$A7
-	TFR A,DP
-	LDA <$C0
-	ANDA #$FB
-	STA <$C0
-	LDA <$CF
-	ANDA #$FB
-	STA <$CF
-	LDB #$3F
-	STB <$CD
-	ORA #$04
-	STA <$CF
-LOOP13
-	LDA  #$3A
-	STA  <$BF
-	LDD  #$FFFF
-	STB  <$BE
-	STA  <$BE
-LOOP14
-	LDA  <$BF
-	ANDA #$10
-	BNE  LOOP14
-	LDA #$22
-	STA <$BF
-	LDA <$BE
-	CMPA #$1D
-	BNE EXIT4
-LOOP15
-	LDA #$27          ;BYTE REQUEST
-	STA  <$BF
-	LDB  <$BE
-	BEQ EXIT5
-LOOP16
-	LDX #5
-LOOP18
-	LEAX -1,X
-	BNE LOOP18
-	LDA <$BE
-	STA <$CD
-	DECB
-	BNE LOOP16
-	LDA #$3B
-	STA <$BF
-LOOP17
-	LDA  <$BF
-	ANDA #$10
-	BNE  LOOP17
-	BRA  LOOP15
-EXIT5
-	BRA LOOP13
-EXIT4
-	PULS X,Y,D,DP,PC
-
-*------------------------------------------------------
-* PLAY VIDEO
-*------------------------------------------------------
-
+  RTS
 PLAYVIDEO
-    PSHS X,Y,D,DP
-        ORCC #$50
-	LDA #$A7
-	TFR A,DP
-	LDA <$C0
-	ANDA #$FB
-	STA <$C0
-	LDA <$CF
-	ANDA #$FB
-	STA <$CF
-	LDB #$3F
-	STB <$CD
-	ORA #$04
-	STA <$CF
-
-	LDA <$E7
-	ORA #$10
-	STA <$E7
-
-	LDA <$E4
-	ORA #$C0
-	STA <$DD
-	LDA <$E5
-	PSHS A
-	LDA #0
-	STA <$E5
-LOOP5
-  BSR PALETTE
-  LDA <$E4
-  EORA #$c0
-  STA <$DD
-  LDA <$E5
-  EORA #$03
-  STA <$E5
-  LDY #$8000
-  BSR SCREEN
-  LDY #$6000
-  BSR SCREEN
-LOOP7
-  BRA LOOP5
-PALETTE
-  LDA  #$3A
-  STA  <$BF
-  LDB  #32
-  STB  <$BE
-  CLR  <$BE
-LOOP1
-  LDA  <$BF
-  ANDA #$10
-  BNE  LOOP1
-  LDA #$27          ;BYTE REQUEST
-  STA  <$BF
-  LDB  <$BE
-  BEQ  EXIT3
-  LDX  #16
-  CLR  <$DB
-LOOP6
-  LDA <$BE
-  LDB <$BE
-  STA <$DA
-  STB <$DA
-  LEAX -1,X
-  BNE LOOP6
-  LDA #$3B
-  STA <$BF
-LOOP3
-  LDA  <$BF
-  ANDA #$10
-  BNE  LOOP3
-EXIT2
   RTS
-SCREEN
-  LDX #1
-  LDA  #$3A
-  STA  <$BF
-  LDD  #$2328
-  STB  <$BE
-  STA  <$BE
-LOOP9
-  LDA  <$BF
-  ANDA #$10
-  BNE  LOOP9
-LOOP4
-  LDA #$27          ;BYTE REQUEST
-  STA  <$BF
-  LDB  <$BE
-  BEQ EXIT
-LOOP12
-  LEAX -1,X
-  BNE SKIP
-  LDA <$BE
-  STA <$CD
-  LDX #9
-  BRA SKIP2
-SKIP
-  LDA <$BE
-  STA ,Y+
-SKIP2
-  DECB
-  BNE LOOP12
-  LDA #$3B
-  STA <$BF
-LOOP10
-  LDA  <$BF
-  ANDA #$10
-  BNE  LOOP10
-  BRA  LOOP4
-EXIT
+
+*------------------------------------------------------
+* RECUP = liberazione di un blocco
+*------------------------------------------------------
+RECUP
+  LDA   $0d,Y
+  STA   DKWF6     numero di blocco
+  CLR   ,Y
+  LBSR  ECRSE
+  LBCS  ALLOD5
+  LDY   DKWED
+  LDB   DKWF6     numero di blocco
+RECUP1
+  INCB
+  LDA   B,Y
+  CLR   B,Y
+  DEC   B,Y
+  TFR   A,B
+  CMPA  #$c0
+  BLO   RECUP1
+  LBRA  ALLOB9
+
+*------------------------------------------------------
+* MAJCL = Aggiornamento cluster
+*------------------------------------------------------
+MAJCL
+  LDB   DKWF6       numero blocco
+  CLRA
+  LSRB               dividi per 2
+  STD   DKWFB       numero traccia
+  INCA
+  STA   DKWF5
+  BHS   MAJCL9
+  LDA   #$09
+MAJCL9
+  STA   DKWFA
   RTS
-EXIT3
-  LEAS 2,S
-  PULS A
-  STA <$E5
-  LDA <$E4
-  ANDA #$3F
-  STA <$DD
-  PULS X,Y,D,DP,PC
 
+UDIS_NAMES
+  FCB  'U','D','I','S'|0x80
 
+UDIR_CRUNCH_HOOK
+  PSHS  D,X,Y,U,DP,CC
+  TFR   X,Y
+  CLRB
+UDIR_HOOK_NEXT
+  LDA   ,Y+
+  BEQ   UDIR_HOOK_DONE
+  TSTB
+  BNE   UDIR_HOOK_QUOTED
+  CMPA  #$22
+  BEQ   UDIR_HOOK_QUOTE_ON
+  ORA   #$20
+  CMPA  #$75
+  BNE   UDIR_HOOK_NEXT
+  TFR   Y,U
+  LDA   ,U+
+  BEQ   UDIR_HOOK_NEXT
+  ORA   #$20
+  CMPA  #$64
+  BNE   UDIR_HOOK_NEXT
+  LDA   ,U+
+  BEQ   UDIR_HOOK_NEXT
+  ORA   #$20
+  CMPA  #$69
+  BNE   UDIR_HOOK_NEXT
+  LDA   ,U+
+  BEQ   UDIR_HOOK_NEXT
+  ORA   #$20
+  CMPA  #$72
+  BNE   UDIR_HOOK_NEXT
+  LDA   ,U
+  BEQ   UDIR_HOOK_NEXT
+  ORA   #$20
+  CMPA  #$28
+  BNE   UDIR_HOOK_NEXT
+  LDA   #$53
+  STA   -1,U
+  BRA   UDIR_HOOK_NEXT
+UDIR_HOOK_QUOTE_ON
+  LDB   #1
+  BRA   UDIR_HOOK_NEXT
+UDIR_HOOK_QUOTED
+  CMPA  #$22
+  BNE   UDIR_HOOK_NEXT
+  CLRB
+  BRA   UDIR_HOOK_NEXT
+UDIR_HOOK_DONE
+  PULS  CC,DP,U,Y,X,D
+  RTS
+
+AUTO_CHECK
+  LEAU  BUFFER,PCR
+  LEAY  $7F,U
+  PSHS  Y
+  LDA   #$55
+AUTO_CHECK_LOOP
+  DEC   ,U
+  COM   ,U
+  ADDA  ,U+
+  CMPU  ,S
+  BNE   AUTO_CHECK_LOOP
+  PULS  Y
+  CMPA  ,U
+  RTS
+AUTO_CLOSE
+  LDA   #$36
+  LBSR  COMMAND
+  RTS
+AUTO_VERIFY
+  LBSR  AUTO_CLOSE
+  LBSR  AUTO_CHECK
+  RTS
+AUTO_GO
+  LBSR  DPINIT
+  LDS   #$20CC
+  JMP   BUFFER,PCR
 
 SYSPALETTE
   FCB $00,$00,$10,$0F,$10,$F0,$10,$FF,$1F,$00,$1F,$0F,$1F,$F0,$1F,$FF
